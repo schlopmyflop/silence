@@ -1,0 +1,120 @@
+package comment
+
+import (
+	"go/scanner"
+	"go/token"
+	"io/fs"
+	"path"
+	"strings"
+
+	"github.com/schlopmyflop/shopkeep/internal/walk"
+)
+
+type language int
+
+const (
+	unsupported language = iota
+	golang
+	ecma
+)
+
+type Comment struct {
+	Line int
+	Text string
+}
+
+type File struct {
+	Path     string
+	Content  string
+	Comments []Comment
+}
+
+func In(fsys fs.FS) ([]File, error) {
+	found, err := walk.Files(fsys, Supported)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]File, 0, len(found))
+
+	for _, item := range found {
+		out = append(out, File{
+			Path:     item.Path,
+			Content:  item.Content,
+			Comments: extract(item.Path, item.Content),
+		})
+	}
+
+	return out, nil
+}
+
+func Supported(name string) bool {
+	return languageOf(name) != unsupported
+}
+
+func languageOf(name string) language {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".go":
+		return golang
+	case ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs":
+		return ecma
+	default:
+		return unsupported
+	}
+}
+
+func extract(name, content string) []Comment {
+	switch languageOf(name) {
+	case golang:
+		return fromGoTokens(name, content)
+	case ecma:
+		return fromLineStarts(content)
+	default:
+		return nil
+	}
+}
+
+func fromGoTokens(name, content string) []Comment {
+	source := []byte(content)
+	set := token.NewFileSet()
+	handle := set.AddFile(name, set.Base(), len(source))
+
+	var lexer scanner.Scanner
+	lexer.Init(handle, source, nil, scanner.ScanComments)
+
+	var out []Comment
+
+	for {
+		position, found, literal := lexer.Scan()
+		if found == token.EOF {
+			break
+		}
+
+		if found != token.COMMENT {
+			continue
+		}
+
+		out = append(out, Comment{
+			Line: set.Position(position).Line,
+			Text: literal,
+		})
+	}
+
+	return out
+}
+
+func fromLineStarts(content string) []Comment {
+	var out []Comment
+
+	for number, line := range strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n") {
+		trimmed := strings.TrimSpace(line)
+
+		if !strings.HasPrefix(trimmed, "//") && !strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
+
+		out = append(out, Comment{Line: number + 1, Text: trimmed})
+	}
+
+	return out
+}
