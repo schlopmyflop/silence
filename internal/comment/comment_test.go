@@ -68,6 +68,7 @@ func TestInFindsGoBlockComments(t *testing.T) {
 	}
 }
 
+//inv:covers INV-9w7v
 func TestInIgnoresSlashesInsideGoStringLiterals(t *testing.T) {
 	fsys := fstest.MapFS{
 		"a.go": file("package a\n\nconst u = \"https://example.com\"\nconst f = \"//inv:covers INV-aaaa\\nfunc F() {}\"\n"),
@@ -83,6 +84,7 @@ func TestInIgnoresSlashesInsideGoStringLiterals(t *testing.T) {
 	}
 }
 
+//inv:covers INV-9w7v
 func TestInIgnoresSlashesInsideGoRawStrings(t *testing.T) {
 	fsys := fstest.MapFS{
 		"a.go": file("package a\n\nconst fixture = `\n//inv:covers INV-aaaa\nfunc F() {}\n`\n"),
@@ -143,6 +145,7 @@ func TestInFindsTypeScriptCommentsThatStartALine(t *testing.T) {
 	}
 }
 
+//inv:covers INV-9w7v
 func TestInIgnoresTypeScriptCommentsMidLine(t *testing.T) {
 	fsys := fstest.MapFS{
 		"a.ts": file("const fixture = \"// inv:covers INV-aaaa\";\n"),
