@@ -10,6 +10,8 @@ import (
 	"github.com/schlopmyflop/shopkeep/internal/walk"
 )
 
+const CoversDirective = "inv:covers"
+
 type language int
 
 const (
