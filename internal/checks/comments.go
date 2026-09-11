@@ -9,6 +9,11 @@ import (
 
 const NoCommentsName = "no-comments"
 
+const (
+	shebang  = "#!"
+	requires = "#requires "
+)
+
 var generatedPattern = regexp.MustCompile(`^Code generated .* DO NOT EDIT\.$`)
 
 var allowed = []string{
@@ -36,7 +41,7 @@ func NoComments(files []comment.File) []Violation {
 		}
 
 		for _, found := range item.Comments {
-			if permitted(found.Text) {
+			if permitted(found.Text) || scriptDirective(found) {
 				continue
 			}
 
@@ -80,4 +85,12 @@ func body(text string) string {
 	trimmed = strings.TrimSuffix(trimmed, "*/")
 
 	return strings.TrimSpace(trimmed)
+}
+
+func scriptDirective(found comment.Comment) bool {
+	if found.Line == 1 && strings.HasPrefix(found.Text, shebang) {
+		return true
+	}
+
+	return strings.HasPrefix(strings.ToLower(found.Text), requires)
 }

@@ -18,6 +18,8 @@ const (
 	unsupported language = iota
 	golang
 	ecma
+	shell
+	powershell
 )
 
 type Comment struct {
@@ -60,6 +62,10 @@ func languageOf(name string) language {
 		return golang
 	case ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs":
 		return ecma
+	case ".sh":
+		return shell
+	case ".ps1":
+		return powershell
 	default:
 		return unsupported
 	}
@@ -70,7 +76,11 @@ func extract(name, content string) []Comment {
 	case golang:
 		return fromGoTokens(name, content)
 	case ecma:
-		return fromLineStarts(content)
+		return fromLineStarts(content, "//", "/*")
+	case shell:
+		return fromLineStarts(content, "#")
+	case powershell:
+		return fromLineStarts(content, "#", "<#")
 	default:
 		return nil
 	}
@@ -105,13 +115,13 @@ func fromGoTokens(name, content string) []Comment {
 	return out
 }
 
-func fromLineStarts(content string) []Comment {
+func fromLineStarts(content string, markers ...string) []Comment {
 	var out []Comment
 
 	for number, line := range strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n") {
 		trimmed := strings.TrimSpace(line)
 
-		if !strings.HasPrefix(trimmed, "//") && !strings.HasPrefix(trimmed, "/*") {
+		if !startsWithAny(trimmed, markers) {
 			continue
 		}
 
@@ -119,4 +129,14 @@ func fromLineStarts(content string) []Comment {
 	}
 
 	return out
+}
+
+func startsWithAny(text string, markers []string) bool {
+	for _, marker := range markers {
+		if strings.HasPrefix(text, marker) {
+			return true
+		}
+	}
+
+	return false
 }

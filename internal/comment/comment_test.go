@@ -198,3 +198,35 @@ func TestInSkipsUnsupportedFilesAndExcludedDirectories(t *testing.T) {
 		t.Errorf("got path %q, want keep.go", item.Path)
 	}
 }
+
+//inv:covers INV-9w7v
+func TestInFindsShellCommentsThatStartALine(t *testing.T) {
+	fsys := fstest.MapFS{
+		"inv.sh": file("#!/bin/sh\n  # explains\necho \"# not a comment\" # nor this\n"),
+	}
+
+	got, err := In(fsys)
+	if err != nil {
+		t.Fatalf("got error %v, want none", err)
+	}
+
+	if strings.Join(texts(got), "|") != "#!/bin/sh|# explains" {
+		t.Errorf("got %v, want only the comments that begin a line", texts(got))
+	}
+}
+
+//inv:covers INV-9w7v
+func TestInFindsPowerShellCommentsThatStartALine(t *testing.T) {
+	fsys := fstest.MapFS{
+		"inv.ps1": file("#Requires -Version 5.1\n$x = 'a # b'\n# explains\n"),
+	}
+
+	got, err := In(fsys)
+	if err != nil {
+		t.Fatalf("got error %v, want none", err)
+	}
+
+	if strings.Join(texts(got), "|") != "#Requires -Version 5.1|# explains" {
+		t.Errorf("got %v, want only the comments that begin a line", texts(got))
+	}
+}

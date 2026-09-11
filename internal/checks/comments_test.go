@@ -116,3 +116,29 @@ func TestNoCommentsReportsEveryOffenderInOrder(t *testing.T) {
 		t.Errorf("got %v, want the three offenders in file and line order", located(got))
 	}
 }
+
+//inv:covers INV-2ar1
+func TestNoCommentsAllowsAShebangOnTheFirstLineOnly(t *testing.T) {
+	files := []comment.File{
+		source("inv.sh", at(1, "#!/bin/sh"), at(5, "#!/bin/sh")),
+	}
+
+	got := NoComments(files)
+
+	if strings.Join(located(got), ",") != "inv.sh:5" {
+		t.Errorf("got %v, want only the shebang past the first line reported", located(got))
+	}
+}
+
+//inv:covers INV-2ar1
+func TestNoCommentsAllowsPowerShellRequiresButNotProse(t *testing.T) {
+	files := []comment.File{
+		source("inv.ps1", at(1, "#Requires -Version 5.1"), at(2, "#requires -Modules Pester"), at(3, "# explains the next line")),
+	}
+
+	got := NoComments(files)
+
+	if strings.Join(located(got), ",") != "inv.ps1:3" {
+		t.Errorf("got %v, want only the prose comment reported", located(got))
+	}
+}
