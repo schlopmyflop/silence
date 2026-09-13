@@ -10,7 +10,7 @@ const revision = "abc1234def5678"
 
 func built(settings ...debug.BuildSetting) *debug.BuildInfo {
 	return &debug.BuildInfo{
-		Main:     debug.Module{Path: "github.com/schlopmyflop/shopkeep", Version: "(devel)"},
+		Main:     debug.Module{Path: "github.com/schlopmyflop/inv", Version: "(devel)"},
 		Settings: settings,
 	}
 }

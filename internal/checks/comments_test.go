@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/schlopmyflop/shopkeep/internal/comment"
+	"github.com/schlopmyflop/inv/internal/comment"
 )
 
 func source(path string, comments ...comment.Comment) comment.File {

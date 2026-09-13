@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/schlopmyflop/shopkeep/internal/comment"
+	"github.com/schlopmyflop/inv/internal/comment"
 )
 
 const NoCommentsName = "no-comments"

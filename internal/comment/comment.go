@@ -7,7 +7,7 @@ import (
 	"path"
 	"strings"
 
-	"github.com/schlopmyflop/shopkeep/internal/walk"
+	"github.com/schlopmyflop/inv/internal/walk"
 )
 
 const CoversDirective = "inv:covers"
