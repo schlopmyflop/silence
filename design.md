@@ -106,10 +106,12 @@ way.
 - **Releases** are GitHub releases built by GoReleaser from a tag in this repository's
   release workflow, with plain binaries named `silence_<version>_<os>_<arch>`, `.exe` on
   Windows, beside `checksums.txt`.
-- **Versions** come from the tag, stamped at build time. A patch fixes without reporting
-  more; a minor may report more, through a new language or stricter matching; a major
-  changes the configuration so that repositories must edit it. The line stays at 0.x
-  until the configuration settles.
+- **Versions** come from the tag, stamped at build time. A patch adds or fixes without
+  making a passing repository fail, and a new command is a patch; a minor may make a
+  passing repository fail, through a new language or stricter matching; a major changes
+  the configuration so that repositories must edit it. A consumer that accepts a minor
+  line, such as `0.1.x`, therefore receives every patch without editing anything. The line
+  stays at 0.x until the configuration settles.
 - **CI** runs the tests and `silence check` on this repository on every push to a branch.
 
 ## Open questions
