@@ -7,10 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/schlopmyflop/inv/internal/walk"
+	"github.com/schlopmyflop/silence/internal/walk"
 )
-
-const CoversDirective = "inv:covers"
 
 type language int
 

@@ -1,0 +1,40 @@
+version: 2
+
+project_name: silence
+
+before:
+  hooks:
+    - go test ./...
+    - go run ./cmd/silence check
+
+builds:
+  - id: silence
+    main: ./cmd/silence
+    binary: silence
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.release={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: silence
+    formats:
+      - binary
+    name_template: "silence_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "dev+{{ .ShortCommit }}"

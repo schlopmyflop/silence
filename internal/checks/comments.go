@@ -1,29 +1,21 @@
 package checks
 
 import (
-	"regexp"
 	"strings"
 
-	"github.com/schlopmyflop/inv/internal/comment"
+	"github.com/schlopmyflop/silence/internal/comment"
 )
 
-const NoCommentsName = "no-comments"
+type marker struct {
+	open  string
+	close string
+}
 
-const (
-	shebang  = "#!"
-	requires = "#requires "
-)
-
-var generatedPattern = regexp.MustCompile(`^Code generated .* DO NOT EDIT\.$`)
-
-var allowed = []string{
-	"go:",
-	"+build",
-	"nolint",
-	"@ts-",
-	"eslint-",
-	"prettier-ignore",
-	comment.CoversDirective,
+var markers = []marker{
+	{open: "//"},
+	{open: "/*", close: "*/"},
+	{open: "<#", close: "#>"},
+	{open: "#"},
 }
 
 type Violation struct {
@@ -32,16 +24,12 @@ type Violation struct {
 	Text string
 }
 
-func NoComments(files []comment.File) []Violation {
+func NoComments(files []comment.File, allowed []string) []Violation {
 	var out []Violation
 
 	for _, item := range files {
-		if generated(item) {
-			continue
-		}
-
 		for _, found := range item.Comments {
-			if permitted(found.Text) || scriptDirective(found) {
+			if permitted(found.Text, allowed) {
 				continue
 			}
 
@@ -56,20 +44,10 @@ func NoComments(files []comment.File) []Violation {
 	return out
 }
 
-func generated(item comment.File) bool {
-	for _, found := range item.Comments {
-		if generatedPattern.MatchString(body(found.Text)) {
-			return true
-		}
-	}
-
-	return false
-}
-
-func permitted(text string) bool {
+func permitted(text string, prefixes []string) bool {
 	trimmed := body(text)
 
-	for _, prefix := range allowed {
+	for _, prefix := range prefixes {
 		if strings.HasPrefix(trimmed, prefix) {
 			return true
 		}
@@ -80,17 +58,15 @@ func permitted(text string) bool {
 
 func body(text string) string {
 	trimmed := strings.TrimSpace(text)
-	trimmed = strings.TrimPrefix(trimmed, "//")
-	trimmed = strings.TrimPrefix(trimmed, "/*")
-	trimmed = strings.TrimSuffix(trimmed, "*/")
 
-	return strings.TrimSpace(trimmed)
-}
+	for _, found := range markers {
+		if strings.HasPrefix(trimmed, found.open) {
+			trimmed = strings.TrimPrefix(trimmed, found.open)
+			trimmed = strings.TrimSuffix(trimmed, found.close)
 
-func scriptDirective(found comment.Comment) bool {
-	if found.Line == 1 && strings.HasPrefix(found.Text, shebang) {
-		return true
+			break
+		}
 	}
 
-	return strings.HasPrefix(strings.ToLower(found.Text), requires)
+	return strings.TrimSpace(trimmed)
 }
