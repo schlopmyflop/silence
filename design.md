@@ -103,6 +103,12 @@ way.
 - **One static Go binary**, installed once per machine on the PATH from the binaries a
   release publishes. Nothing is vendored into a repository and nothing is downloaded when
   it runs.
+- **Install scripts**, `install.sh` and `install.ps1`, are a convenience for that one step,
+  fetched and run by hand as `inv`'s are. They pick the platform's binary, verify it
+  against the checksums manifest and copy it to a folder in the user's home, changing no
+  PATH or shell profile, so downloading a binary directly stays equally supported.
+  `install.sh` has no interpreter line: it is always run through `sh`, and a shebang would
+  be a comment this repository's own check reports.
 - **Releases** are GitHub releases built by GoReleaser from a tag in this repository's
   release workflow, with plain binaries named `silence_<version>_<os>_<arch>`, `.exe` on
   Windows, beside `checksums.txt`.
@@ -112,7 +118,8 @@ way.
   the configuration so that repositories must edit it. A consumer that accepts a minor
   line, such as `0.1.x`, therefore receives every patch without editing anything. The line
   stays at 0.x until the configuration settles.
-- **CI** runs the tests and `silence check` on this repository on every push to a branch.
+- **CI** runs the tests and `silence check` on this repository on every push to a branch,
+  and installs a pinned and the latest release with each install script on its platforms.
 
 ## Open questions
 

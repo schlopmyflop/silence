@@ -15,11 +15,12 @@ the work it describes.
   comments that begin a line.
 - This repository's own guards: the pre-commit hook runs `silence check`, a test checks
   this repository's source, and it declares its invariants for `inv`.
-- The release configuration and CI, copied from `inv`. Nothing is released yet.
-
-## Next
-
-- Release v0.1.0.
+- The release configuration, copied from `inv`. The release workflow runs it on `v*` tags,
+  and v0.1.0, the latest, is published with every platform's binary and the manifest.
+- Install scripts: `install.sh` for Linux and macOS and `install.ps1` for Windows, fetched
+  through `gh` while the repo is private.
+- CI: every push to a branch runs the tests and `silence check` on Linux, and installs a
+  pinned and the latest release with each install script on Linux, macOS and Windows.
 
 ## Not started
 
