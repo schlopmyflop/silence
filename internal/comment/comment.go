@@ -18,6 +18,7 @@ const (
 	ecma
 	shell
 	powershell
+	vue
 )
 
 type Comment struct {
@@ -60,6 +61,8 @@ func languageOf(name string) language {
 		return golang
 	case ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs":
 		return ecma
+	case ".vue":
+		return vue
 	case ".sh":
 		return shell
 	case ".ps1":
@@ -75,6 +78,8 @@ func extract(name, content string) []Comment {
 		return fromGoTokens(name, content)
 	case ecma:
 		return fromLineStarts(content, "//", "/*")
+	case vue:
+		return fromLineStarts(content, "//", "/*", "<!--")
 	case shell:
 		return fromLineStarts(content, "#")
 	case powershell:

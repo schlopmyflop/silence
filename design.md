@@ -32,10 +32,11 @@ configuration every comment is reported, including build directives, interpreter
 comments in generated files.
 
 A prefix is matched against the text after the comment's marker and any spaces following
-it, where the markers are `//`, `/* … */`, `#` and `<# … #>`. Matching is case-sensitive and
-anchored to the start of that text. One prefix therefore covers every language: `inv:covers`
-allows `//inv:covers`, `// inv:covers` and `# inv:covers` alike, a shebang is allowed by
-`!`, and PowerShell's requirement line by `Requires`.
+it, where the markers are `//`, `/* … */`, `<!-- … -->`, `#` and `<# … #>`. Matching is
+case-sensitive and anchored to the start of that text. One prefix therefore covers every
+language: `inv:covers` allows `//inv:covers`, `// inv:covers`, `# inv:covers` and
+`<!-- inv:covers -->` alike, a shebang is allowed by `!`, and PowerShell's requirement
+line by `Requires`.
 
 Two rules the earlier built-in list held are not expressible as prefixes and are gone. An
 interpreter line is no longer restricted to a script's first line, since a shebang anywhere
@@ -68,8 +69,8 @@ team expects arrive with the setup rather than with the binary.
 ## Reading comments
 
 The language is chosen per file by extension: Go, JavaScript and TypeScript (`.js`, `.jsx`,
-`.mjs`, `.cjs`, `.ts`, `.tsx`), shell (`.sh`) and PowerShell (`.ps1`). Other files are not
-read, and neither are `.git`, hidden directories, `node_modules` or `vendor`.
+`.mjs`, `.cjs`, `.ts`, `.tsx`), Vue (`.vue`), shell (`.sh`) and PowerShell (`.ps1`). Other
+files are not read, and neither are `.git`, hidden directories, `node_modules` or `vendor`.
 
 **Go uses its own lexer.** `go/scanner` with `ScanComments` handles interpreted and raw
 string literals exactly and still works on fragments with no package clause, which is what
@@ -79,6 +80,16 @@ test fixtures look like. A parser would fail on precisely the inputs it most nee
 The accepted costs: a comment after code on the same line is missed, and a line inside a
 multi-line string that begins with a comment marker is reported. A lexer per language
 removes both, and is the first thing worth adding when either bites.
+
+**Vue is a container, not a language.** A single-file component holds HTML in
+`<template>`, JavaScript or TypeScript in `<script>` and CSS in `<style>`, so its markers
+are the union of those blocks': `//`, `/*` and `<!--`. Splitting the file and applying each
+block's markers alone would be exact, and `.svelte` and `.astro` would want the same
+splitter, but it is not worth its risk yet. The imprecision it removes is a line of CSS or
+template text beginning with `//`, which nobody writes. What it risks is worse:
+`<template>` nests inside itself for named slots and `</script>` appears inside strings, so
+a splitter that loses its place misses comments, and a missed comment is the failure this
+tool exists to prevent.
 
 **The reader is duplicated in `inv`**, which recognises comments to find its directives.
 Sharing it would mean one tool depending on the other, or a library of its own; about a
@@ -125,4 +136,6 @@ way.
 
 - **Lexers beyond Go** — which languages first, and whether a pure-Go lexer for
   TypeScript is worth its maintenance.
+- **Splitting Vue into blocks**, so that each block's markers apply alone, once a lexer or
+  another container format such as `.svelte` makes the splitter worth its risk.
 - **Excluding paths** — for generated files, once a repository has them.

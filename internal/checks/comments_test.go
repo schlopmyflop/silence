@@ -85,6 +85,8 @@ func TestNoCommentsAllowsAPrefixAfterAnyCommentMarker(t *testing.T) {
 		"# inv:covers INV-a3f9",
 		"#inv:covers INV-a3f9",
 		"<# inv:covers INV-a3f9 #>",
+		"<!-- inv:covers INV-a3f9 -->",
+		"<!--inv:covers INV-a3f9-->",
 	} {
 		t.Run(text, func(t *testing.T) {
 			if got := NoComments([]comment.File{source("a_test.go", at(1, text))}, []string{"inv:covers"}); len(got) != 0 {

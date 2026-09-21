@@ -230,3 +230,54 @@ func TestInFindsPowerShellCommentsThatStartALine(t *testing.T) {
 		t.Errorf("got %v, want only the comments that begin a line", texts(got))
 	}
 }
+
+func TestInFindsVueCommentsInEveryBlock(t *testing.T) {
+	fsys := fstest.MapFS{
+		"App.vue": file("<template>\n  <!-- explains the markup -->\n  <p>{{ title }}</p>\n</template>\n\n<script setup lang=\"ts\">\n// inv:covers INV-a3f9\nconst title = \"x\";\n</script>\n\n<style scoped>\n/* explains the rule */\np { color: red; }\n</style>\n"),
+	}
+
+	got, err := In(fsys)
+	if err != nil {
+		t.Fatalf("got error %v, want none", err)
+	}
+
+	want := "<!-- explains the markup -->|// inv:covers INV-a3f9|/* explains the rule */"
+	if strings.Join(texts(got), "|") != want {
+		t.Errorf("got %v, want a comment from the template, the script and the style", texts(got))
+	}
+}
+
+//inv:covers INV-9w7v
+func TestInIgnoresVueCommentsMidLine(t *testing.T) {
+	fsys := fstest.MapFS{
+		"App.vue": file("<template>\n  <p>text</p> <!-- inv:covers INV-aaaa -->\n</template>\n\n<script setup>\nconst fixture = \"// inv:covers INV-bbbb\";\n</script>\n"),
+	}
+
+	got, err := In(fsys)
+	if err != nil {
+		t.Fatalf("got error %v, want none", err)
+	}
+
+	if len(texts(got)) != 0 {
+		t.Errorf("got %v, want nothing from a mid-line occurrence", texts(got))
+	}
+}
+
+func TestInReportsTheLineOfAVueComment(t *testing.T) {
+	fsys := fstest.MapFS{
+		"App.vue": file("<template>\n  <p>a</p>\n</template>\n\n<script>\n// explains\n</script>\n"),
+	}
+
+	got, err := In(fsys)
+	if err != nil {
+		t.Fatalf("got error %v, want none", err)
+	}
+
+	found := only(t, got).Comments
+	if len(found) != 1 {
+		t.Fatalf("got %d comments, want 1", len(found))
+	}
+	if found[0].Line != 6 {
+		t.Errorf("got line %d, want 6", found[0].Line)
+	}
+}

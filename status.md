@@ -11,8 +11,9 @@ the work it describes.
   that `.silence/config.json` allows.
 - Strict loading of `.silence/config.json`, refusing unparseable files, unknown keys and
   empty prefixes.
-- Comment recognition: Go through its lexer; JavaScript, TypeScript, shell and PowerShell by
-  comments that begin a line.
+- Comment recognition: Go through its lexer; JavaScript, TypeScript, Vue, shell and
+  PowerShell by comments that begin a line. A Vue file is read whole, with the markers of
+  all three of its blocks.
 - This repository's own guards: the pre-commit hook runs `silence check`, a test checks
   this repository's source, and it declares its invariants for `inv`.
 - The release configuration, copied from `inv`. The release workflow runs it on `v*` tags,
@@ -25,4 +26,5 @@ the work it describes.
 ## Not started
 
 - Lexers beyond Go.
+- Splitting Vue into blocks, so that each block's markers apply alone.
 - Excluding paths, for generated files.

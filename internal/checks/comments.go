@@ -14,6 +14,7 @@ type marker struct {
 var markers = []marker{
 	{open: "//"},
 	{open: "/*", close: "*/"},
+	{open: "<!--", close: "-->"},
 	{open: "<#", close: "#>"},
 	{open: "#"},
 }

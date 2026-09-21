@@ -1,14 +1,14 @@
 package cli
 
 const checkAbout = `
-Reads every Go, JavaScript, TypeScript, shell and PowerShell file under the current
+Reads every Go, JavaScript, TypeScript, Vue, shell and PowerShell file under the current
 directory and prints each comment that is not allowed, as file:line followed by its text.
 It writes nothing.
 
 Nothing is allowed without configuration. .silence/config.json lists the prefixes that are,
 as {"allow": ["go:", "inv:covers"]}. A prefix is matched, case-sensitively, against the
 start of a comment's text after its marker and any spaces, where the markers are //, /*,
-# and <#. One prefix therefore covers every language: a shebang is allowed by ! and
+<!--, # and <#. One prefix therefore covers every language: a shebang is allowed by ! and
 PowerShell's requirement line by Requires. A configuration that does not parse, holds an
 unknown key or allows an empty prefix stops the check before any file is read.
 
